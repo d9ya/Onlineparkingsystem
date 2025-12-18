@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "852160844514",
+    "project_id": "onlineparkingsystem-dbe26",
+    "storage_bucket": "onlineparkingsystem-dbe26.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:852160844514:android:98301e44126e2b7d4644bb",
+        "android_client_info": {
+          "package_name": "com.example.onlineparkingsystem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtpe61k-Tmz7axuzp5xA14d-e5wf7NFAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
