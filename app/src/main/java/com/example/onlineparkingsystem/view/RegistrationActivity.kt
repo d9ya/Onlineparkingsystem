@@ -139,12 +139,17 @@ fun RegistrationScreen() {
                                             Toast.LENGTH_LONG
                                         ).show()
 
-                                    else ->
+                                    else -> {
                                         Toast.makeText(
                                             context,
                                             "Registration Successful",
                                             Toast.LENGTH_LONG
                                         ).show()
+                                        // Navigate to LoginActivity
+                                        context.startActivity(
+                                            Intent(context, LoginActivity::class.java)
+                                        )
+                                    }
                                 }
                             },
                             modifier = Modifier

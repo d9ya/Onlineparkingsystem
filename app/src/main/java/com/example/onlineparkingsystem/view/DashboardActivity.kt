@@ -59,16 +59,16 @@ fun DashboardBody() {
             icon = R.drawable.baseline_home_24,
         ),
         NavItem(
-            label = "Search",
-            icon = R.drawable.baseline_search_24,
+            label = "Booking",
+            icon = R.drawable.baseline_book_online_24,
         ),
         NavItem(
-            label = "Notification",
-            icon = R.drawable.baseline_notifications_24,
+            label = "Payment",
+            icon = R.drawable.baseline_payment_24,
         ),
         NavItem(
-            label = "More",
-            icon = R.drawable.baseline_more_vert_24,
+            label = "History",
+            icon = R.drawable.baseline_history_24,
         ),
 
         )
@@ -104,16 +104,6 @@ fun DashboardBody() {
                         )
                     }
 
-                    IconButton(onClick = {
-
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.baseline_more_horiz_24),
-                            contentDescription = null
-                        )
-                    }
-
-
                 }
             )
         },
@@ -146,9 +136,9 @@ fun DashboardBody() {
         ) {
             when(selectedIndex){
                 0-> HomeScreen()
-                1-> SearchScreen()
-                2-> NotificationScreen()
-                3-> MoreScreen()
+                1-> BookingScreen()
+                2-> PaymentScreen()
+                3-> HistoryScreen()
                 else -> HomeScreen()
             }
         }

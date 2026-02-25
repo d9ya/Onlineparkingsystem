@@ -3,104 +3,118 @@ package com.example.onlineparkingsystem.repository
 import com.example.onlineparkingsystem.model.UserModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
-class UserRepoImpl : UserRepo {
+class UserRepoImpl: UserRepo {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
-    private val userCollection = db.collection("users")
+    private val database: FirebaseDatabase = FirebaseDatabase.getInstance()
+    private val ref: DatabaseReference = database.getReference("Users")
 
-    // 🔐 LOGIN
     override fun login(
         email: String,
         password: String,
         callback: (Boolean, String) -> Unit
     ) {
         auth.signInWithEmailAndPassword(email, password)
-            .addOnSuccessListener {
-                callback(true, "Login successful")
-            }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Login failed")
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Login success")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
             }
     }
 
-
-    override fun forgetPassword(
+    override fun resetPassword(
         email: String,
         callback: (Boolean, String) -> Unit
     ) {
         auth.sendPasswordResetEmail(email)
-            .addOnSuccessListener {
-                callback(true, "Password reset email sent")
-            }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Failed to send reset email")
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Reset email sent to $email")
+                } else {
+                    callback(false, "${it.exception?.message}")
+                }
             }
     }
 
     override fun register(
         email: String,
         password: String,
-        callback: (Boolean, String, String) -> Unit
+        callback: (Boolean, String, String?) -> Unit
     ) {
         auth.createUserWithEmailAndPassword(email, password)
-            .addOnSuccessListener {
-                val userId = it.user?.uid ?: ""
-                callback(true, "Registration successful", userId)
-            }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Registration failed", "")
+            .addOnCompleteListener {
+                if (it.isSuccessful) {
+                    callback(true, "Registration success", auth.currentUser?.uid)
+                } else {
+                    callback(false, "${it.exception?.message}", null)
+                }
             }
     }
-
 
     override fun addUserToDatabase(
         userId: String,
-        model: UserModel,
+        user: UserModel,
         callback: (Boolean, String) -> Unit
     ) {
-        userCollection.document(userId)
-            .set(model)
-            .addOnSuccessListener {
-                callback(true, "User added to database")
+        ref.child(userId).setValue(user).addOnCompleteListener {
+            if (it.isSuccessful) {
+                callback(true, "User registered successfully")
+            } else {
+                callback(false, "${it.exception?.message}")
             }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Failed to save user")
-            }
+        }
     }
-
 
     override fun getUserById(
         userId: String,
         callback: (Boolean, UserModel?) -> Unit
     ) {
-        userCollection.document(userId)
-            .get()
-            .addOnSuccessListener { doc ->
-                val user = doc.toObject(UserModel::class.java)
-                callback(true, user)
+        ref.child(userId).addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if (snapshot.exists()) {
+                    val user = snapshot.getValue(UserModel::class.java)
+                    callback(true, user)
+                } else {
+                    callback(false, null)
+                }
             }
-            .addOnFailureListener {
+
+            override fun onCancelled(error: DatabaseError) {
                 callback(false, null)
             }
+        })
     }
 
+    override fun getAllUsers(callback: (Boolean, List<UserModel>?) -> Unit) {
+        ref.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                if (snapshot.exists()) {
+                    val allUsers = mutableListOf<UserModel>()
+                    for (userSnapshot in snapshot.children) {
+                        val model = userSnapshot.getValue(UserModel::class.java)
+                        if (model != null) {
+                            allUsers.add(model)
+                        }
+                    }
+                    callback(true, allUsers)
+                } else {
+                    callback(false, emptyList())
+                }
+            }
 
-    override fun getAllUser(
-        callback: (Boolean, List<UserModel>?) -> Unit
-    ) {
-        userCollection.get()
-            .addOnSuccessListener { snapshot ->
-                val users = snapshot.toObjects(UserModel::class.java)
-                callback(true, users)
+            override fun onCancelled(error: DatabaseError) {
+                callback(false, emptyList())
             }
-            .addOnFailureListener {
-                callback(false, null)
-            }
+        })
     }
-
 
     override fun getCurrentUser(): FirebaseUser? {
         return auth.currentUser
@@ -110,28 +124,26 @@ class UserRepoImpl : UserRepo {
         userId: String,
         callback: (Boolean, String) -> Unit
     ) {
-        userCollection.document(userId)
-            .delete()
-            .addOnSuccessListener {
-                callback(true, "User deleted")
+        ref.child(userId).removeValue().addOnCompleteListener {
+            if (it.isSuccessful) {
+                callback(true, "User deleted successfully")
+            } else {
+                callback(false, "${it.exception?.message}")
             }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Failed to delete user")
-            }
+        }
     }
 
     override fun updateProfile(
         userId: String,
-        model: UserModel,
+        user: UserModel,
         callback: (Boolean, String) -> Unit
     ) {
-        userCollection.document(userId)
-            .set(model)
-            .addOnSuccessListener {
-                callback(true, "Profile updated")
+        ref.child(userId).updateChildren(user.toMap()).addOnCompleteListener {
+            if (it.isSuccessful) {
+                callback(true, "Profile updated successfully")
+            } else {
+                callback(false, "${it.exception?.message}")
             }
-            .addOnFailureListener {
-                callback(false, it.message ?: "Update failed")
-            }
+        }
     }
 }

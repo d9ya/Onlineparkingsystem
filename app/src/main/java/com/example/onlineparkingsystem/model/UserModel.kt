@@ -1,3 +1,5 @@
+package com.example.onlineparkingsystem.model
+
 data class UserModel(
     val userId: String = "",
     val email: String = "",
@@ -6,7 +8,7 @@ data class UserModel(
     val vehicleNumber: String = "",
     val walletBalance: Double = 0.0
 ) {
-    fun toMap(): Map<String, Any?> {
+    fun toMap(): Map<String, Any> {
         return mapOf(
             "userId" to userId,
             "email" to email,
@@ -18,4 +20,8 @@ data class UserModel(
     }
 }
 
-
+data class ParkingSpace(
+    val id: Int = 0,
+    val name: String = "",
+    val available: Int = 0
+)

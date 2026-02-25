@@ -199,6 +199,9 @@ fun LoginScreen() {
                             if (email.isNotBlank() && password.isNotBlank()) {
                                 Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show()
 
+                                // Navigate to DashboardActivity
+                                context.startActivity(Intent(context, DashboardActivity::class.java))
+                                activity.finish() // Prevent going back to login
                             } else {
                                 Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                             }

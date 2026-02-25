@@ -1,8 +1,5 @@
 package com.example.onlineparkingsystem.view
 
-
-
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,13 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun SearchScreen() {
+fun PaymentScreen (){
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Yellow),
+            .background(Color.Blue),
 
         ) {
-        Text("Search screen")
+        Text("payment screen")
     }
 }
