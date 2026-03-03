@@ -13,22 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.onlineparkingsystem.model.BookingModel
 import com.example.onlineparkingsystem.model.ParkingSpace
-
-data class BookingData(
-    val parkingSpot: ParkingSpace,
-    val username: String,
-    val nic: String,
-    val vehicleType: String,
-    val vehicleModel: String,
-    val vehicleNumber: String,
-    val province: String,
-    val district: String
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
+fun BookingScreen(onBookingConfirmed: (BookingModel) -> Unit) {
 
     val parkingSpaces = listOf(
         ParkingSpace(1, "A1", 3),
@@ -46,7 +36,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
 
     var selectedSpot by remember { mutableStateOf<ParkingSpace?>(null) }
     var submitted by remember { mutableStateOf(false) }
-    var bookingSaved by remember { mutableStateOf(false) }
 
     var province by remember { mutableStateOf("") }
     var district by remember { mutableStateOf("") }
@@ -63,8 +52,9 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
             province.isBlank() || district.isBlank() || selectedSpot == null
         ) return
 
-        val bookingData = BookingData(
-            parkingSpot = selectedSpot!!,
+        val booking = BookingModel(
+            parkingSpotId = selectedSpot!!.id,
+            parkingSpotName = selectedSpot!!.name,
             username = username,
             nic = nic,
             vehicleType = vehicleType,
@@ -73,8 +63,8 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
             province = province,
             district = district
         )
-        bookingSaved = true
-        onBookingConfirmed(bookingData)
+
+        onBookingConfirmed(booking)
     }
 
     Column(
@@ -121,7 +111,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                 }
             }
 
-            // Booking Form
             selectedSpot?.let { spot ->
                 item {
                     Card(
@@ -156,7 +145,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                             if (fieldError(nic)) Text("Invalid NIC number", color = Color.Red, fontSize = 12.sp)
 
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                // Vehicle Type Dropdown
                                 var expandedVehicleType by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(
                                     expanded = expandedVehicleType,
@@ -184,7 +172,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                                     }
                                 }
 
-                                // Vehicle Model Dropdown
                                 var expandedVehicleModel by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(
                                     expanded = expandedVehicleModel,
@@ -223,7 +210,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                             if (fieldError(vehicleNumber)) Text("Invalid vehicle number", color = Color.Red, fontSize = 12.sp)
 
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                // Province Dropdown
                                 var expandedProvince by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(
                                     expanded = expandedProvince,
@@ -252,7 +238,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                                     }
                                 }
 
-                                // District Dropdown
                                 var expandedDistrict by remember { mutableStateOf(false) }
                                 ExposedDropdownMenuBox(
                                     expanded = expandedDistrict,
@@ -287,15 +272,6 @@ fun BookingScreen(onBookingConfirmed: (BookingData) -> Unit = {}) {
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("Confirm")
-                            }
-
-                            if (bookingSaved) {
-                                Text(
-                                    "Booking saved successfully",
-                                    color = Color(0xFF22C55E),
-                                    fontSize = 16.sp,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                )
                             }
                         }
                     }

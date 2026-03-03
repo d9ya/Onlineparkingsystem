@@ -8,24 +8,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import com.example.onlineparkingsystem.R
+import com.example.onlineparkingsystem.model.BookingModel
 import com.example.onlineparkingsystem.ui.theme.Blue
 import com.example.onlineparkingsystem.ui.theme.White
 
@@ -46,32 +35,18 @@ fun DashboardBody() {
     val context = LocalContext.current
     val activity = context as Activity
 
-    val email = activity.intent.getStringExtra("email")
-    val password = activity.intent.getStringExtra("password")
-
     data class NavItem(val label: String, val icon: Int)
-
     var selectedIndex by remember { mutableStateOf(0) }
+    val listNav = listOf(
+        NavItem("Home", R.drawable.baseline_home_24),
+        NavItem("Booking", R.drawable.baseline_book_online_24),
+        NavItem("Payment", R.drawable.baseline_payment_24),
+        NavItem("History", R.drawable.baseline_history_24)
+    )
 
-    var listNav = listOf(
-        NavItem(
-            label = "Home",
-            icon = R.drawable.baseline_home_24,
-        ),
-        NavItem(
-            label = "Booking",
-            icon = R.drawable.baseline_book_online_24,
-        ),
-        NavItem(
-            label = "Payment",
-            icon = R.drawable.baseline_payment_24,
-        ),
-        NavItem(
-            label = "History",
-            icon = R.drawable.baseline_history_24,
-        ),
-
-        )
+    // Shared state
+    var bookingHistory by remember { mutableStateOf<List<BookingModel>>(emptyList()) }
+    var currentBooking by remember { mutableStateOf<BookingModel?>(null) }
 
     Scaffold(
         topBar = {
@@ -84,61 +59,51 @@ fun DashboardBody() {
                 ),
                 title = { Text("Dashboard") },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        activity.finish()
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.baseline_arrow_back_ios_24),
-                            contentDescription = null
-                        )
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(painter = painterResource(R.drawable.baseline_arrow_back_ios_24), contentDescription = null)
                     }
-                },
-
-                actions = {
-                    IconButton(onClick = {
-
-                    }) {
-                        Icon(
-                            painter = painterResource(R.drawable.baseline_more_horiz_24),
-                            contentDescription = null
-                        )
-                    }
-
                 }
             )
         },
         bottomBar = {
             NavigationBar {
-                listNav.forEachIndexed { index,item->
+                listNav.forEachIndexed { index, item ->
                     NavigationBarItem(
-                        icon = {
-                            Icon(
-                                painter = painterResource(item.icon),
-                                contentDescription = null
-                            )
-                        },
-                        label = {
-                            Text(item.label)
-                        },
-                        onClick = {
-                            selectedIndex = index
-                        },
-                        selected = selectedIndex == index
+                        icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                        label = { Text(item.label) },
+                        selected = selectedIndex == index,
+                        onClick = { selectedIndex = index }
                     )
                 }
             }
         }
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when(selectedIndex){
-                0-> HomeScreen()
-                1-> BookingScreen()
-                2-> PaymentScreen()
-                3-> HistoryScreen()
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (selectedIndex) {
+                0 -> HomeScreen()
+                1 -> BookingScreen(onBookingConfirmed = { booking ->
+                    currentBooking = booking
+                    selectedIndex = 2
+                })
+                2 -> currentBooking?.let { booking ->
+                    PaymentScreen(
+                        booking = booking,
+                        onPaymentSuccess = { txnId ->
+                            val paidBooking = booking.copy(paymentStatus = "Success", transactionId = txnId)
+                            bookingHistory = bookingHistory + paidBooking
+                            currentBooking = null
+                            selectedIndex = 3
+                        },
+                        onCancel = {
+                            currentBooking = null
+                            selectedIndex = 1
+                        }
+                    )
+                } ?: BookingScreen(onBookingConfirmed = { booking ->
+                    currentBooking = booking
+                    selectedIndex = 2
+                })
+                3 -> HistoryScreen(bookings = bookingHistory)
                 else -> HomeScreen()
             }
         }
